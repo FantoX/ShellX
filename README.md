@@ -216,7 +216,7 @@ The first Windows package downloads and verifies the bundled shell archives. Pac
 
 ### Releases
 
-Every push to `main` is tested on Windows, Linux, and macOS. If all tests pass, GitHub builds the packages and publishes them as a new [release](https://github.com/FantoX/ShellX/releases). Changes to documents alone do not start a release, and neither does a commit with `[skip ci]` in its message.
+Every push to `main` is tested on Windows and Linux. If all tests pass, GitHub builds the packages and publishes them as a new [release](https://github.com/FantoX/ShellX/releases). Then ShellX is tested on a Mac, and the files for macOS are added to the same release. GitHub does not always have a free Mac, so these can come later. Changes to documents alone do not start a release, and neither does a commit with `[skip ci]` in its message.
 
 The last number of the version goes up by itself. For a bigger step, run `node scripts/version.cjs set 0.3.0` with the new version and commit the result.
 

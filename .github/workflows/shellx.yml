@@ -1,5 +1,6 @@
 # Tests every change. A push to main then becomes a release with packages for
-# Windows, Linux and macOS. "[skip ci]" in the commit message prevents that.
+# Windows and Linux, and the job for macOS adds its files. "[skip ci]" in the commit
+# message prevents that.
 name: ShellX
 
 on:
@@ -26,7 +27,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [windows-latest, ubuntu-24.04, macos-latest]
+        os: [windows-latest, ubuntu-24.04]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 90
     steps:
@@ -96,8 +97,7 @@ jobs:
             echo "| Windows | 32-bit | [Setup]($files""_x86-setup.exe) · [Portable]($files""_x86-portable.zip) |"
             echo "| Linux | 64-bit | [AppImage]($files""_amd64.AppImage) · [deb]($files""_amd64.deb) |"
             echo "| Linux | ARM64 | [AppImage]($files""_aarch64.AppImage) · [deb]($files""_arm64.deb) |"
-            echo "| macOS | Apple Silicon | [dmg]($files""_aarch64.dmg) |"
-            echo "| macOS | Intel | [dmg]($files""_x64.dmg) |"
+            echo '| macOS | Apple Silicon and Intel | The files follow a little later |'
             echo
             echo 'The packages have no paid certificate yet, so your system warns you at the first start. On Windows, choose **More info**, then **Run anyway**. On macOS, try to open ShellX once, then choose **Open Anyway** in **System Settings** under **Privacy & Security**.'
             if [ -n "$last" ]; then
@@ -146,8 +146,6 @@ jobs:
           # GitHub removes these two images on 2027-04-17. Then use ubuntu-24.04 and ubuntu-24.04-arm.
           - { os: ubuntu-22.04, target: x86_64-unknown-linux-gnu }
           - { os: ubuntu-22.04-arm, target: aarch64-unknown-linux-gnu }
-          - { os: macos-latest, target: aarch64-apple-darwin }
-          - { os: macos-latest, target: x86_64-apple-darwin }
     runs-on: ${{ matrix.os }}
     timeout-minutes: 90
     permissions:
@@ -187,11 +185,57 @@ jobs:
     steps:
       - run: |
           count=$(gh release view "v$VERSION" --json assets --jq '.assets | length')
-          if [ "$count" -ne 12 ]; then
-            echo "::error::The release has $count files instead of 12."
+          if [ "$count" -ne 10 ]; then
+            echo "::error::The release has $count files instead of 10."
             exit 1
           fi
           gh release edit "v$VERSION" --draft=false --latest
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          VERSION: ${{ needs.draft.outputs.version }}
+
+  # GitHub does not always have a free Mac, and gives up after 15 minutes. So the release does not
+  # wait for this job, and retry.yml starts it again. Every second try asks for the other kind of Mac.
+  mac:
+    needs: [test, draft, publish]
+    if: ${{ !cancelled() && needs.test.result == 'success' && (needs.publish.result == 'success' || github.ref != 'refs/heads/main') }}
+    runs-on: ${{ contains(fromJSON('["2", "4", "6", "8", "10", "12", "14", "16", "18", "20"]'), github.run_attempt) && 'macos-latest' || 'macos-15-intel' }}
+    timeout-minutes: 120
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@v7
+        with: { node-version: '${{ env.NODE_VERSION }}', cache: npm }
+      - run: |
+          rustup toolchain install "$RUST_VERSION" --profile minimal -c clippy -c rustfmt \
+            --target aarch64-apple-darwin --target x86_64-apple-darwin
+          rustup default "$RUST_VERSION"
+      - run: npm ci --ignore-scripts
+      - run: npm test
+      - run: npm run lint
+      - if: github.ref == 'refs/heads/main'
+        run: |
+          node scripts/version.cjs set "$VERSION"
+          npm run dist -- --target aarch64-apple-darwin
+          npm run dist -- --target x86_64-apple-darwin
+        env:
+          VERSION: ${{ needs.draft.outputs.version }}
+      # Only this step can write to the repository.
+      - if: github.ref == 'refs/heads/main'
+        run: |
+          files=https://github.com/$GITHUB_REPOSITORY/releases/download/v$VERSION/ShellX_$VERSION
+          cd "$RUNNER_TEMP"
+          gh release upload "v$VERSION" "$GITHUB_WORKSPACE"/dist/*.dmg --clobber
+          {
+            echo "| macOS | Apple Silicon | [dmg]($files""_aarch64.dmg) |"
+            echo "| macOS | Intel | [dmg]($files""_x64.dmg) |"
+          } > rows.md
+          gh release view "v$VERSION" --json body --jq .body > notes.md
+          awk 'FNR == NR { rows = rows $0 "\n"; next } /^\| macOS \|/ { printf "%s", rows; rows = ""; next } { print }' rows.md notes.md > new-notes.md
+          gh release edit "v$VERSION" --notes-file new-notes.md
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
