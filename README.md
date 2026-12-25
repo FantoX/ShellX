@@ -174,7 +174,7 @@ ShellX 0.2 replaces the Electron version. On its first start it offers to bring 
 
 ## Build from source
 
-You need **Node.js 22.12 or newer**, **npm**, and **Rust 1.97 or newer**, plus the build tools of your system:
+You need **Node.js 22.15 or newer**, **npm**, and **Rust 1.97 or newer**, plus the build tools of your system:
 
 | Platform | Also install |
 | --- | --- |

@@ -4,9 +4,12 @@ const { createReadStream, createWriteStream } = require('node:fs');
 const { access, copyFile, mkdir, rename, rm, writeFile } = require('node:fs/promises');
 const path = require('node:path');
 const { pipeline } = require('node:stream/promises');
+const { createZstdDecompress } = require('node:zlib');
 const { path7za } = require('7zip-bin');
 
 const cache = path.resolve(__dirname, '../.cache/local-shell');
+// In Git Bash, plain "tar" is a different program that takes "C:" for the name of a computer.
+const tar = process.platform === 'win32' ? path.join(process.env.SystemRoot, 'System32', 'tar.exe') : 'tar';
 const release = 'https://github.com/git-for-windows/git/releases/tag/v2.56.1.windows.1';
 const gitPackages = {
   x64: ['PortableGit-2.56.1-64-bit.7z.exe', '9dd04a608ceb5f6ab32a73709e0ecb159d211da71b697c45ff81f6dd0c6b49c7'],
@@ -64,6 +67,7 @@ async function prepareLocalShell(arch) {
   await mkdir(cache, { recursive: true });
   const git = await fetchArchive(gitPackages[arch], release.replace('/tag/', '/download/'));
   const staging = `${target}.${process.pid}.staging`;
+  const zshTar = `${staging}.tar`;
   await mkdir(staging, { recursive: true });
   try {
     const extractor = await portableGitExtractor(arch);
@@ -72,7 +76,8 @@ async function prepareLocalShell(arch) {
     if (arch === 'x64') {
       const zsh = await fetchArchive(zshPackage, 'https://repo.msys2.org/msys/x86_64');
       // Preserve normal Zsh dotfiles while opening directly to a prompt on first use.
-      execFileSync('tar', ['-xf', zsh, '-C', staging, '--exclude=usr/share/zsh/scripts/newuser', 'usr', 'etc']);
+      await pipeline(createReadStream(zsh), createZstdDecompress(), createWriteStream(zshTar));
+      execFileSync(tar, ['-xf', zshTar, '-C', staging, '--exclude=usr/share/zsh/scripts/newuser', 'usr', 'etc']);
       notices += '\nMSYS2 Zsh 5.9.2-1\nUpstream source: https://repo.msys2.org/msys/sources/zsh-5.9.2-1.src.tar.zst\n';
     }
     const gsudo = await fetchArchive(gsudoZip, `${gsudoRelease}/download/${gsudoVersion}`, `gsudo-${gsudoVersion}.portable.zip`);
@@ -91,6 +96,7 @@ async function prepareLocalShell(arch) {
     return target;
   } finally {
     await rm(staging, { recursive: true, force: true });
+    await rm(zshTar, { force: true });
   }
 }
 

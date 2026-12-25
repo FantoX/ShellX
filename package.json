@@ -11,7 +11,7 @@
     "url": "git+https://github.com/FantoX/ShellX.git"
   },
   "engines": {
-    "node": ">=22.12"
+    "node": ">=22.15"
   },
   "scripts": {
     "dev": "npm run build:ui && cargo run --locked --manifest-path src-tauri/Cargo.toml --features tauri/custom-protocol",
