@@ -1,0 +1,4 @@
+# Auto detect text files and perform LF normalization
+* text=auto
+# Sent to remote shells, which reject carriage returns.
+*.sh text eol=lf

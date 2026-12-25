@@ -1,0 +1,20 @@
+{
+  "app": {
+    "windows": [
+      {
+        "title": "ShellX",
+        "width": 1280,
+        "height": 820,
+        "visible": false,
+        "backgroundColor": "#0d0f12",
+        "decorations": true,
+        "titleBarStyle": "Overlay",
+        "hiddenTitle": true,
+        "trafficLightPosition": {
+          "x": 14,
+          "y": 12
+        }
+      }
+    ]
+  }
+}

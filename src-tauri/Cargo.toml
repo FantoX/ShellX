@@ -1,0 +1,91 @@
+[workspace]
+members = ["crates/*"]
+
+[package]
+name = "shellx-native"
+version = "0.2.0"
+edition = "2024"
+publish = false
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = ["tray-icon"] }
+
+serde_json = "1"
+base64 = "0.23"
+futures-util = { version = "0.3", default-features = false }
+network-interface = "2"
+reqwest = { version = "0.13", default-features = false, features = ["native-tls"] }
+time = { version = "0.3", features = ["local-offset"] }
+
+shellx-ai-provider = { path = "crates/ai-provider" }
+shellx-ai-provider-errors = { path = "crates/ai-provider-errors" }
+shellx-direct-transfer = { path = "crates/direct-transfer" }
+shellx-network-route = { path = "crates/network-route" }
+shellx-network-route-detect = { path = "crates/network-route-detect" }
+shellx-security-collector = { path = "crates/security-collector" }
+shellx-security-parser = { path = "crates/security-parser" }
+shellx-security-scanner-helpers = { path = "crates/security-scanner-helpers" }
+shellx-security-snapshot = { path = "crates/security-snapshot" }
+shellx-ssh-monitoring-data = { path = "crates/ssh-monitoring-data" }
+shellx-ssh-shell-files = { path = "crates/ssh-shell-files" }
+shellx-telnet-negotiator = { path = "crates/telnet-negotiator" }
+
+# Reads a copy of the page storage of the Electron version in memory.
+rusty-leveldb = { version = "4", default-features = false }
+tempfile = "3"
+portable-pty = "0.9"
+serial2 = "0.2"
+ironrdp = { version = "0.19", features = ["cliprdr", "connector", "displaycontrol", "dvc", "graphics", "input", "session", "svc"] }
+ironrdp-tls = { version = "0.3", features = ["native-tls"] }
+ironrdp-tokio = "0.14"
+# VNC: compressed pictures, and the only cipher of its password check.
+flate2 = "1"
+des = "0.9"
+russh = { version = "0.67.1", default-features = false, features = ["ring", "cipher-aes-ctr", "cipher-aes-gcm", "kex-dh", "kex-ecdh", "key-ecdsa", "key-rsa", "key-encryption", "hash-sha1"] }
+russh-sftp = "4"
+bytes = "1"
+socket2 = { version = "0.6", features = ["all"] }
+tokio = { version="1", features= ["net", "time", "sync", "macros", "rt-multi-thread", "io-util", "fs", "process"] }
+scrypt = "0.11"
+aes-gcm = "0.10"
+sha2 = "0.10"
+
+zeroize = "1"
+uuid = {version = "1", features = ["v4"] }
+arboard = {version="3",default-features=false}
+open = "5"
+tauri-plugin-single-instance = "2"
+tauri-plugin-dialog = "2"
+tauri-plugin-notification = "2"
+
+[target.'cfg(not(windows))'.dependencies]
+keyring = { version = "3", default-features = false, features = ["apple-native", "async-secret-service", "tokio", "crypto-rust"] }
+
+[target.'cfg(target_os = "linux")'.dependencies]
+secret-service = { version = "4", features = ["rt-tokio-crypto-rust"] }
+
+[target.'cfg(windows)'.dependencies]
+windows-sys = { version = "0.61", features = ["Win32_Foundation", "Win32_Security_Cryptography", "Win32_UI_Input_KeyboardAndMouse", "Win32_UI_WindowsAndMessaging"] }
+winreg = "0.56"
+
+[dev-dependencies]
+rand = "0.10"
+ironrdp-server = { version = "0.15", default-features = false, features = ["helper", "rustls-ring"] }
+async-trait = "0.1"
+rcgen = "0.14"
+
+[target.'cfg(unix)'.dev-dependencies]
+# Two ports that are joined, for the tests.
+serial2 = { version = "0.2", features = ["unix"] }
+
+# Line numbers are enough for panics, and linking is much faster.
+[profile.dev]
+debug = "line-tables-only"
+# Keep preview unlock responsive without changing scrypt parameters.
+[profile.dev.package.scrypt]
+opt-level = 3
+[profile.dev.package.salsa20]
+opt-level = 3

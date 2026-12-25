@@ -1,0 +1,56 @@
+name: Report a bug
+description: Something in ShellX does not work as it should.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Please remove passwords, keys, host names and addresses from everything you paste here. Everybody can read it.
+
+        **Found a security problem?** Do not report it here. Write to shubhapratimbiswas@gmail.com instead.
+  - type: textarea
+    id: problem
+    attributes:
+      label: What happened, and what did you expect?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to see it again
+      placeholder: |
+        1. Open ...
+        2. Click ...
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: ShellX version
+      description: In ShellX, open About. For example 0.2.0.
+    validations:
+      required: true
+  - type: dropdown
+    id: system
+    attributes:
+      label: System
+      options:
+        - Windows, 64-bit
+        - Windows, ARM64
+        - Windows, 32-bit
+        - Linux, 64-bit
+        - Linux, ARM64
+        - macOS, Apple Silicon
+        - macOS, Intel
+    validations:
+      required: true
+  - type: dropdown
+    id: kind
+    attributes:
+      label: Kind of connection
+      options: [SSH, Files or transfers, Remote desktop (RDP), Remote desktop (VNC), Serial, Telnet or raw TCP, Local shell, Something else]
+  - type: textarea
+    id: more
+    attributes:
+      label: Messages or pictures
+      description: The exact text of an error helps most.

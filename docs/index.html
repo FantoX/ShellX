@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ShellX: a free SSH workspace for Windows, Linux and macOS</title>
+<meta name="description" content="Open a terminal, browse the server's files beside it, copy files between servers, and check their health in one window. Free, also at work.">
+<meta name="author" content="Shubha Pratim Biswas">
+<meta name="theme-color" content="#17181a">
+<link rel="canonical" href="https://shellx.shubhapratimbiswas.tech/">
+<link rel="icon" href="images/logo.png" type="image/png">
+<link rel="preload" href="fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="site.css">
+<meta property="og:type" content="website">
+<meta property="og:title" content="ShellX: a free SSH workspace">
+<meta property="og:description" content="Your servers, their files, and their health in one window. For Windows, Linux and macOS.">
+<meta property="og:url" content="https://shellx.shubhapratimbiswas.tech/">
+<meta property="og:image" content="https://shellx.shubhapratimbiswas.tech/images/share.png">
+<meta name="twitter:card" content="summary_large_image">
+<script src="site.js" defer></script>
+<script src="servers.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the page</a>
+
+<header class="titlebar">
+  <a class="brand" href="#top"><img src="images/logo.png" alt="" width="28" height="28">ShellX</a>
+  <nav aria-label="Project">
+    <a class="with-mark" href="https://github.com/FantoX/ShellX"><svg class="mark" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0c4.42 0 8 3.58 8 8a8.013 8.013 0 0 1-5.45 7.59c-.4.08-.55-.17-.55-.38 0-.27.01-1.13.01-2.2 0-.75-.25-1.23-.54-1.48 1.78-.2 3.65-.88 3.65-3.95 0-.88-.31-1.59-.82-2.15.08-.2.36-1.02-.08-2.12 0 0-.67-.22-2.2.82-.64-.18-1.32-.27-2-.27-.68 0-1.36.09-2 .27-1.53-1.03-2.2-.82-2.2-.82-.44 1.1-.16 1.92-.08 2.12-.51.56-.82 1.28-.82 2.15 0 3.06 1.86 3.75 3.64 3.95-.23.2-.44.55-.51 1.07-.46.21-1.61.55-2.33-.66-.15-.24-.6-.83-1.23-.82-.67.01-.27.38.01.53.34.19.73.9.82 1.13.16.45.68 1.31 2.69.94 0 .67.01 1.3.01 1.49 0 .21-.15.45-.55.38A7.995 7.995 0 0 1 0 8c0-4.42 3.58-8 8-8Z"/></svg>GitHub</a>
+    <a class="button" href="#download">Download</a>
+  </nav>
+</header>
+
+<nav class="rail" aria-label="On this page">
+  <a href="#terminal"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 11 2-2-2-2"/><path d="M11 13h4"/><rect width="18" height="18" x="3" y="3" rx="2"/></svg>Terminal</a>
+  <a href="#files"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10a1 1 0 0 0 1-1V6a1 1 0 0 0-1-1h-2.5a1 1 0 0 1-.8-.4l-.9-1.2A1 1 0 0 0 15 3h-2a1 1 0 0 0-1 1v5a1 1 0 0 0 1 1Z"/><path d="M20 21a1 1 0 0 0 1-1v-3a1 1 0 0 0-1-1h-2.9a1 1 0 0 1-.88-.55l-.42-.85a1 1 0 0 0-.92-.6H13a1 1 0 0 0-1 1v5a1 1 0 0 0 1 1Z"/><path d="M3 5a2 2 0 0 0 2 2h3"/><path d="M3 3v13a2 2 0 0 0 2 2h3"/></svg>Files</a>
+  <a href="#health"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 14 4-4"/><path d="M3.34 19a10 10 0 1 1 17.32 0"/></svg>Health</a>
+  <a href="#security"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="M12 8v4"/><path d="M12 16h.01"/></svg>Security</a>
+  <a href="#bulk"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 5h8"/><path d="M13 12h8"/><path d="M13 19h8"/><path d="m3 17 2 2 4-4"/><path d="m3 7 2 2 4-4"/></svg>Bulk</a>
+  <a href="#vault"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="16" r="1"/><rect x="3" y="10" width="18" height="12" rx="2"/><path d="M7 10V7a5 5 0 0 1 10 0v3"/></svg>Vault</a>
+  <a href="#compare"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18"/><path d="m19 8 3 8a5 5 0 0 1-6 0zV7"/><path d="M3 7h1a17 17 0 0 0 8-2 17 17 0 0 0 8 2h1"/><path d="m5 8 3 8a5 5 0 0 1-6 0zV7"/><path d="M7 21h10"/></svg>Compare</a>
+  <a class="rail-end" href="#download"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/></svg>Download</a>
+</nav>
+
+<main id="main">
+  <section class="hero" id="top">
+    <div class="hero-side">
+      <h1>All your servers in one window.</h1>
+      <p>ShellX is a free SSH workspace for Windows, Linux and macOS. Open a terminal with the server's files beside it, see which machine needs attention, and bring your sessions over from MobaXterm or PuTTY.</p>
+      <p class="actions"><a class="button" data-get href="#download">Download ShellX</a> <a href="#download">All downloads</a></p>
+      <p class="fits" hidden></p>
+    </div>
+    <div class="field" aria-hidden="true"></div>
+    <figure class="film">
+      <div class="tabs">
+        <div class="chapters" role="group" aria-label="Parts of the film"></div>
+        <button class="film-toggle" type="button" hidden aria-label="Pause the film"><svg viewBox="0 0 24 24" aria-hidden="true"><g class="when-playing"><rect x="14" y="3" width="5" height="18" rx="1"/><rect x="5" y="3" width="5" height="18" rx="1"/></g><path class="when-paused" d="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z"/></svg></button>
+      </div>
+      <video src="film.mp4" poster="images/film.webp" width="1920" height="1200" muted loop playsinline controls preload="metadata" aria-label="ShellX opens a saved server, shows its files beside the terminal, splits the window, sends a file to another server, shows the health of three servers, and scans them for risky settings"></video>
+      <figcaption>The real app with made-up servers.</figcaption>
+    </figure>
+  </section>
+
+  <section class="beside" id="terminal">
+    <div class="words">
+      <h2>Work on two servers side by side</h2>
+      <p>Save each server once, group them your way, and open one with a double-click. Split the window to follow a log on one machine while you work on another.</p>
+      <p>Production servers carry a red <span class="prod">PROD</span> label on every tab, so you always know where you are typing.</p>
+      <p>When a connection drops, ShellX reconnects and takes you back to the folder you were in.</p>
+    </div>
+    <figure><img src="images/split.webp" width="1920" height="1200" loading="lazy" alt="A web server's access log on the left, a database server on the right, both marked as production"></figure>
+  </section>
+
+  <section class="files" id="files">
+    <h2>Send files from one server to another</h2>
+    <figure>
+      <img src="images/server-copy.webp" width="1920" height="1200" loading="lazy" alt="Two servers in the file workspace while a database dump is copied from one to the other">
+      <figcaption>
+        <p><strong>Pick a file or folder on one server.</strong> Drag it across, or right-click and choose where it should go.</p>
+        <p><strong>It arrives on the other.</strong> ShellX copies directly when the servers can reach each other, and through your computer when they can't.</p>
+      </figcaption>
+    </figure>
+    <div class="beside is-reversed">
+      <div class="words">
+        <h3>Files open beside the terminal</h3>
+        <p>One click shows the server's files next to your shell. Upload, download, rename, compare two files, or change permissions there.</p>
+        <p>Open a file in the editor you already use, and ShellX sends your changes back to the server.</p>
+        <p>If a server has no SFTP, ShellX can use ordinary shell commands instead.</p>
+      </div>
+      <figure><img src="images/terminal-files.webp" width="1920" height="1200" loading="lazy" alt="A terminal with the files of the same server open beside it"></figure>
+    </div>
+  </section>
+
+  <section class="panels" id="health">
+    <div class="words">
+      <h2>See which server needs you</h2>
+      <p>Processor, memory, disk, load and uptime of every connected server, in one list that refreshes itself.</p>
+      <p>Found a busy one? The Task Manager shows its processes, sorted by processor or memory, and can stop the one that causes trouble. It asks before it does.</p>
+      <p>You install nothing on the server. ShellX reads everything over the SSH connection that is already open.</p>
+    </div>
+    <img src="images/health.webp" width="620" height="1464" loading="lazy" alt="Server Health with the processor, memory, disk and load of two servers">
+    <img class="lower" src="images/tasks.webp" width="620" height="1464" loading="lazy" alt="Task Manager with the load of a server and its busiest process">
+  </section>
+
+  <section class="scan" id="security">
+    <img src="images/security.webp" width="620" height="1464" loading="lazy" alt="Security Scanner with findings such as a database port open on all interfaces and allowed root login">
+    <div class="words">
+      <h2>Find risky settings before someone else does</h2>
+      <p>The scanner looks at your connected servers and sorts what it finds by severity. It only reads. It changes nothing and tries no attacks.</p>
+      <dl>
+        <div><dt>Open ports</dt><dd>Which services listen, and which of them listen on every network.</dd></div>
+        <div><dt>SSH settings</dt><dd>Root login, password login and empty passwords.</dd></div>
+        <div><dt>Firewall</dt><dd>Whether one is active.</dd></div>
+        <div><dt>Updates</dt><dd>Which packages wait for an update, with security updates marked.</dd></div>
+        <div><dt>Certificates</dt><dd>When they expire, in a deep scan.</dd></div>
+      </dl>
+      <p>Save the report as JSON or CSV when you need to show it to someone.</p>
+    </div>
+  </section>
+
+  <section class="beside" id="bulk">
+    <div class="words">
+      <h2>Run one command on every server you pick</h2>
+      <p>Type it once and watch the answers side by side.</p>
+      <p>Before a command goes to production or to more than one server, ShellX lists the targets and waits until you confirm them. Destructive commands need an extra step.</p>
+    </div>
+    <figure><img src="images/bulk.webp" width="1920" height="1200" loading="lazy" alt="The same disk space command, answered by three production servers"></figure>
+  </section>
+
+  <section class="vault" id="vault">
+    <h2>Your logins stay on your computer</h2>
+    <div class="facts">
+      <p>Passwords and keys live in a vault encrypted with AES-256. Set a master password and only that password opens it. Nobody can recover it for you.</p>
+      <p>ShellX checks the identity of each SSH and RDP server before it sends a password. If the key of an SSH server has changed, it refuses to connect.</p>
+      <p>There is no account to create and no paid edition. The source code is public, so you can check all of this yourself.</p>
+    </div>
+    <h3>Also inside</h3>
+    <dl class="also">
+      <div><dt>SSH tunnels</dt><dd>Reach a database or a web page behind a server as if it were on your computer.</dd></div>
+      <div><dt>Remote desktops</dt><dd>RDP and VNC in a tab, with shared copy and paste.</dd></div>
+      <div><dt>Serial ports</dt><dd>Consoles of switches, routers and boards.</dd></div>
+      <div><dt>X11 windows</dt><dd>Graphical programs from the server, with an X server such as VcXsrv or XQuartz.</dd></div>
+      <div><dt>Snippets</dt><dd>A library of useful commands, plus your own.</dd></div>
+      <div><dt>History</dt><dd>What you ran, on which server, and when.</dd></div>
+      <div><dt>Local shells</dt><dd>Command Prompt, PowerShell, WSL, Bash and Zsh in the same tabs.</dd></div>
+      <div><dt>AI assistant</dt><dd>Optional. Explains output with your own OpenAI, Anthropic, Gemini or Ollama setup.</dd></div>
+    </dl>
+  </section>
+
+  <section class="compare" id="compare">
+    <h2>ShellX, MobaXterm or PuTTY?</h2>
+    <p class="lead">All three are good at what they were made for. Pick ShellX if you look after several servers over SSH. Pick MobaXterm if you want an X server included on Windows. Pick PuTTY if you want one small terminal program.</p>
+    <p class="lead">Coming from one of them? ShellX finds your saved connections on your computer and imports them. It never copies your passwords.</p>
+    <div class="table" tabindex="0" role="region" aria-label="Comparison table">
+      <table>
+        <thead><tr><td></td><th scope="col">ShellX</th><th scope="col">MobaXterm</th><th scope="col">PuTTY</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Price</th><td><span class="yes">Free, also at work</span></td><td><span class="yes">Free Home Edition, Profes&shy;sional $69 per user</span></td><td><span class="yes">Free</span></td></tr>
+          <tr><th scope="row">Public source code</th><td><span class="yes">Yes, but no reselling</span></td><td><span class="no">No</span></td><td><span class="yes">Yes, open source</span></td></tr>
+          <tr><th scope="row">Runs on</th><td><span class="yes">Windows, Linux, macOS</span></td><td><span class="yes">Windows</span><span class="no">Not on Linux or macOS</span></td><td><span class="yes">Windows, Unix</span></td></tr>
+          <tr><th scope="row">Saved sessions</th><td><span class="yes">No limit</span></td><td><span class="yes">12 in the Home Edition</span></td><td><span class="yes">Yes</span></td></tr>
+          <tr><th scope="row">Saved passwords</th><td><span class="yes">Encrypted vault</span></td><td><span class="yes">Yes, with a master password</span></td><td><span class="no">No</span></td></tr>
+          <tr><th scope="row">Several sessions in one window</th><td><span class="yes">Yes</span></td><td><span class="yes">Yes</span></td><td><span class="no">No</span></td></tr>
+          <tr><th scope="row">File transfer</th><td><span class="yes">Beside the terminal</span></td><td><span class="yes">Beside the terminal</span></td><td><span class="yes">Separate command-line tools</span></td></tr>
+          <tr><th scope="row">Same command on many servers</th><td><span class="yes">Yes</span></td><td><span class="yes">Yes</span></td><td><span class="no">No</span></td></tr>
+          <tr><th scope="row">SSH tunnels</th><td><span class="yes">Yes, up to 50 per session</span></td><td><span class="yes">Yes, 2 in the Home Edition</span></td><td><span class="yes">Yes</span></td></tr>
+          <tr><th scope="row">Serial connections</th><td><span class="yes">Yes</span></td><td><span class="yes">Yes</span></td><td><span class="yes">Yes</span></td></tr>
+          <tr><th scope="row">Remote desktop, RDP and VNC</th><td><span class="yes">Yes</span></td><td><span class="yes">Yes</span></td><td><span class="no">No</span></td></tr>
+          <tr><th scope="row">Graphical programs from the server (X11)</th><td><span class="yes">Yes, with a separate X server</span></td><td><span class="yes">Yes, X server included</span></td><td><span class="yes">Yes, with a separate X server</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="source">Checked in December 2026 against the <a href="https://mobaxterm.mobatek.net/download.html">MobaXterm editions</a> and the <a href="https://www.chiark.greenend.org.uk/~sgtatham/putty/faq.html">PuTTY FAQ</a>.</p>
+  </section>
+
+  <section class="maker" id="maker">
+    <img src="images/fantox.webp" width="256" height="256" loading="lazy" alt="The FantoX logo">
+    <div>
+      <h2>Built by Shubha Pratim Biswas</h2>
+      <p>I'm a backend developer and DevOps engineer, and the only person behind ShellX. I built it day by day after work, because I wanted one good tool for looking after servers.</p>
+      <p><a class="button with-mark" href="https://github.com/FantoX"><svg class="mark" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0c4.42 0 8 3.58 8 8a8.013 8.013 0 0 1-5.45 7.59c-.4.08-.55-.17-.55-.38 0-.27.01-1.13.01-2.2 0-.75-.25-1.23-.54-1.48 1.78-.2 3.65-.88 3.65-3.95 0-.88-.31-1.59-.82-2.15.08-.2.36-1.02-.08-2.12 0 0-.67-.22-2.2.82-.64-.18-1.32-.27-2-.27-.68 0-1.36.09-2 .27-1.53-1.03-2.2-.82-2.2-.82-.44 1.1-.16 1.92-.08 2.12-.51.56-.82 1.28-.82 2.15 0 3.06 1.86 3.75 3.64 3.95-.23.2-.44.55-.51 1.07-.46.21-1.61.55-2.33-.66-.15-.24-.6-.83-1.23-.82-.67.01-.27.38.01.53.34.19.73.9.82 1.13.16.45.68 1.31 2.69.94 0 .67.01 1.3.01 1.49 0 .21-.15.45-.55.38A7.995 7.995 0 0 1 0 8c0-4.42 3.58-8 8-8Z"/></svg>FantoX on GitHub</a></p>
+    </div>
+  </section>
+
+  <section class="download" id="download">
+    <h2>Download ShellX</h2>
+    <p class="release">Free for everyone, at home and at work. Every file comes from the <a href="https://github.com/FantoX/ShellX/releases/latest">newest release on GitHub</a>.</p>
+    <div class="own" hidden>
+      <a class="button" data-get href="https://github.com/FantoX/ShellX/releases/latest">Download ShellX</a>
+      <p class="fits"></p>
+    </div>
+    <div class="systems">
+      <div data-system="windows">
+        <h3>Windows</h3>
+        <ul>
+          <li><a data-asset="_x64-setup.exe" href="https://github.com/FantoX/ShellX/releases/latest">Setup</a> for most computers</li>
+          <li><a data-asset="_x64-portable.zip" href="https://github.com/FantoX/ShellX/releases/latest">Portable zip</a>, no installation</li>
+          <li><a data-asset="_arm64-setup.exe" href="https://github.com/FantoX/ShellX/releases/latest">Setup for ARM</a></li>
+          <li><a data-asset="_x86-setup.exe" href="https://github.com/FantoX/ShellX/releases/latest">Setup for 32-bit</a>, remote sessions only</li>
+        </ul>
+      </div>
+      <div data-system="linux">
+        <h3>Linux</h3>
+        <ul>
+          <li><a data-asset="_amd64.AppImage" href="https://github.com/FantoX/ShellX/releases/latest">AppImage</a> for most systems</li>
+          <li><a data-asset="_amd64.deb" href="https://github.com/FantoX/ShellX/releases/latest">deb package</a> for Debian and Ubuntu</li>
+          <li><a data-asset="_aarch64.AppImage" href="https://github.com/FantoX/ShellX/releases/latest">AppImage for ARM64</a></li>
+          <li><a data-asset="_arm64.deb" href="https://github.com/FantoX/ShellX/releases/latest">deb package for ARM64</a></li>
+        </ul>
+      </div>
+      <div data-system="mac">
+        <h3>macOS</h3>
+        <ul>
+          <li><a data-asset="_aarch64.dmg" href="https://github.com/FantoX/ShellX/releases/latest">Apple Silicon</a>, M1 and newer</li>
+          <li><a data-asset="_x64.dmg" href="https://github.com/FantoX/ShellX/releases/latest">Intel</a></li>
+        </ul>
+      </div>
+    </div>
+    <p class="note">The packages have no paid certificate yet, so your system warns you at the first start. On Windows, choose <strong>More info</strong>, then <strong>Run anyway</strong>. On macOS, try to open ShellX once, then choose <strong>Open Anyway</strong> in <strong>System Settings</strong> under <strong>Privacy &amp; Security</strong>.</p>
+  </section>
+</main>
+
+<footer>
+  <p>Built by <a class="with-mark" href="https://github.com/FantoX">Shubha Pratim Biswas <svg class="mark" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0c4.42 0 8 3.58 8 8a8.013 8.013 0 0 1-5.45 7.59c-.4.08-.55-.17-.55-.38 0-.27.01-1.13.01-2.2 0-.75-.25-1.23-.54-1.48 1.78-.2 3.65-.88 3.65-3.95 0-.88-.31-1.59-.82-2.15.08-.2.36-1.02-.08-2.12 0 0-.67-.22-2.2.82-.64-.18-1.32-.27-2-.27-.68 0-1.36.09-2 .27-1.53-1.03-2.2-.82-2.2-.82-.44 1.1-.16 1.92-.08 2.12-.51.56-.82 1.28-.82 2.15 0 3.06 1.86 3.75 3.64 3.95-.23.2-.44.55-.51 1.07-.46.21-1.61.55-2.33-.66-.15-.24-.6-.83-1.23-.82-.67.01-.27.38.01.53.34.19.73.9.82 1.13.16.45.68 1.31 2.69.94 0 .67.01 1.3.01 1.49 0 .21-.15.45-.55.38A7.995 7.995 0 0 1 0 8c0-4.42 3.58-8 8-8Z"/></svg></a></p>
+  <p><a href="https://github.com/FantoX/ShellX#readme">Documentation</a> <a href="https://github.com/FantoX/ShellX#build-from-source">Build from source</a> <a href="https://github.com/FantoX/ShellX/releases">What has changed</a> <a href="https://github.com/FantoX/ShellX/issues/new?template=bug.yml">Report a bug</a> <a href="mailto:shubhapratimbiswas@gmail.com">Email</a> <a href="https://github.com/FantoX/ShellX/blob/main/LICENSE">License</a></p>
+</footer>
+</body>
+</html>

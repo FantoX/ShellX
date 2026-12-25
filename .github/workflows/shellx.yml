@@ -1,0 +1,198 @@
+# Tests every change. A push to main then becomes a release with packages for
+# Windows, Linux and macOS. "[skip ci]" in the commit message prevents that.
+name: ShellX
+
+on:
+  push:
+    branches: [main]
+    paths-ignore: ['**.md', 'docs/**', '.github/images/**', '.github/ISSUE_TEMPLATE/**', LICENSE, .gitignore, .gitattributes]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Releases wait for each other. A new push to a pull request replaces the running tests.
+concurrency:
+  group: shellx-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  NODE_VERSION: 26
+  RUST_VERSION: 1.97.1
+
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, ubuntu-24.04, macos-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v7
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@v7
+        with: { node-version: '${{ env.NODE_VERSION }}', cache: npm }
+      - run: rustup toolchain install "$RUST_VERSION" --profile minimal -c clippy -c rustfmt && rustup default "$RUST_VERSION"
+        shell: bash
+      - if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev \
+            libxdo-dev libssl-dev xvfb xauth webkit2gtk-driver dbus-x11 gnome-keyring openssh-server dropbear-bin
+      - run: npm ci --ignore-scripts
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run lint
+      - run: npm run build:debug
+      - run: npm run build:test-servers
+      # The end-to-end tests have time limits that a busy runner can miss, so each gets a second try.
+      - if: runner.os == 'Windows'
+        run: |
+          for test in first-start app services connections; do
+            node "tests/e2e/$test.mjs" || node "tests/e2e/$test.mjs"
+          done
+        shell: bash
+      - if: runner.os == 'Linux'
+        run: |
+          sudo sh tests/e2e/openssh-servers.sh > "$RUNNER_TEMP/servers.json"
+          run() {
+            xvfb-run -a -s '-screen 0 1600x1000x24' dbus-run-session -- bash -ec "
+              printf test | gnome-keyring-daemon --unlock --components=secrets > /dev/null
+              node tests/e2e/$1.mjs"
+          }
+          for test in first-start app services connections openssh; do
+            run "$test" || run "$test"
+          done
+        env:
+          SHELLX_TEST_SERVERS: ${{ runner.temp }}/servers.json
+
+  # Nobody but the owner sees a draft, so an incomplete release is never public.
+  draft:
+    needs: test
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    outputs:
+      version: ${{ steps.draft.outputs.version }}
+    steps:
+      - uses: actions/checkout@v7
+        with: { fetch-depth: 0, persist-credentials: false }
+      - id: draft
+        run: |
+          version=$(node scripts/version.cjs next)
+          last=$(git tag --list 'v*' --sort=-v:refname | head -n 1)
+          files=https://github.com/$GITHUB_REPOSITORY/releases/download/v$version/ShellX_$version
+          {
+            echo '## Download'
+            echo
+            echo '| System | Processor | Files |'
+            echo '| --- | --- | --- |'
+            echo "| Windows | 64-bit (most computers) | [Setup]($files""_x64-setup.exe) · [Portable]($files""_x64-portable.zip) |"
+            echo "| Windows | ARM64 | [Setup]($files""_arm64-setup.exe) · [Portable]($files""_arm64-portable.zip) |"
+            echo "| Windows | 32-bit | [Setup]($files""_x86-setup.exe) · [Portable]($files""_x86-portable.zip) |"
+            echo "| Linux | 64-bit | [AppImage]($files""_amd64.AppImage) · [deb]($files""_amd64.deb) |"
+            echo "| Linux | ARM64 | [AppImage]($files""_aarch64.AppImage) · [deb]($files""_arm64.deb) |"
+            echo "| macOS | Apple Silicon | [dmg]($files""_aarch64.dmg) |"
+            echo "| macOS | Intel | [dmg]($files""_x64.dmg) |"
+            echo
+            echo 'The packages have no paid certificate yet, so your system warns you at the first start. On Windows, choose **More info**, then **Run anyway**. On macOS, try to open ShellX once, then choose **Open Anyway** in **System Settings** under **Privacy & Security**.'
+            if [ -n "$last" ]; then
+              echo
+              echo "## Changes since $last"
+              echo
+              git log --no-merges --format='- %s' "$last..HEAD"
+            else
+              echo
+              echo '## The first public release'
+              echo
+              echo '- SSH terminals in tabs and split panes, with the files of the server beside them'
+              echo '- Copies between servers, and one command on many servers'
+              echo '- SSH tunnels, serial ports, and remote desktops over RDP and VNC'
+              echo '- Server health, processes, and a read-only security check'
+              echo '- An encrypted vault with an optional master password'
+              echo '- Import of saved connections from MobaXterm and PuTTY'
+              echo
+              echo 'Known limits:'
+              echo
+              echo '- Tested on Windows 11 and Ubuntu. The macOS and ARM64 packages have not been tried on real machines yet.'
+              echo '- Serial ports have only been tested with a simulated cable.'
+              echo '- Remote desktops have no sound, printers, or shared drives. Characters that an input method composes can get lost there.'
+            fi
+            echo
+            echo "Free to use, also at work. Reselling is not allowed, see the [license](https://github.com/$GITHUB_REPOSITORY/blob/main/LICENSE). [Report a bug](https://github.com/$GITHUB_REPOSITORY/issues/new?template=bug.yml)"
+          } > "$RUNNER_TEMP/notes.md"
+          # A failed run can leave a draft of the same version.
+          if gh release view "v$version" > /dev/null 2>&1; then gh release delete "v$version" --yes; fi
+          gh release create "v$version" --draft --target "$GITHUB_SHA" --title "ShellX $version" --notes-file "$RUNNER_TEMP/notes.md"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+
+  package:
+    needs: draft
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: windows-latest, target: x86_64-pc-windows-msvc }
+          - { os: windows-latest, target: aarch64-pc-windows-msvc }
+          - { os: windows-latest, target: i686-pc-windows-msvc }
+          # The oldest supported Ubuntu, because an AppImage needs at least the C library it was built with.
+          # GitHub removes these two images on 2027-04-17. Then use ubuntu-24.04 and ubuntu-24.04-arm.
+          - { os: ubuntu-22.04, target: x86_64-unknown-linux-gnu }
+          - { os: ubuntu-22.04-arm, target: aarch64-unknown-linux-gnu }
+          - { os: macos-latest, target: aarch64-apple-darwin }
+          - { os: macos-latest, target: x86_64-apple-darwin }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 90
+    permissions:
+      contents: write
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v7
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@v7
+        with: { node-version: '${{ env.NODE_VERSION }}', cache: npm }
+      - run: rustup toolchain install "$RUST_VERSION" --profile minimal --target ${{ matrix.target }} && rustup default "$RUST_VERSION"
+      - if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev \
+            libxdo-dev libssl-dev patchelf xdg-utils
+      - run: npm ci --ignore-scripts
+      - run: node scripts/version.cjs set "$VERSION"
+        env:
+          VERSION: ${{ needs.draft.outputs.version }}
+      - run: npm run dist -- --target ${{ matrix.target }}
+      # Only this step can write to the repository.
+      - run: gh release upload "v$VERSION" dist/* --clobber
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          VERSION: ${{ needs.draft.outputs.version }}
+
+  publish:
+    needs: [draft, package]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - run: |
+          count=$(gh release view "v$VERSION" --json assets --jq '.assets | length')
+          if [ "$count" -ne 12 ]; then
+            echo "::error::The release has $count files instead of 12."
+            exit 1
+          fi
+          gh release edit "v$VERSION" --draft=false --latest
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          VERSION: ${{ needs.draft.outputs.version }}
