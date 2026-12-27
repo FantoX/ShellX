@@ -15,6 +15,7 @@ mod remote;
 mod scanner;
 mod secret;
 mod terminal;
+mod update;
 mod vault;
 use serde_json::{Value, json};
 use std::{
@@ -119,6 +120,7 @@ fn shell_result(result: Result<()>) -> Value {
 }
 fn dispatch(w: tauri::WebviewWindow, channel: &str, p: Value) -> Result<Value> {
     let app = w.app_handle().clone();
+    let runtime = tokio::runtime::Handle::current();
     match channel {
         "shell:open-url" | "shell:open-trusted-external-url" => {
             return Ok(shell_result(editor::open_url(
@@ -156,9 +158,23 @@ fn dispatch(w: tauri::WebviewWindow, channel: &str, p: Value) -> Result<Value> {
             }
             return Ok(json!(w.is_maximized()?));
         }
+        "dialog:confirm" => {
+            let question = p.as_str().ok_or("Invalid question")?;
+            return Ok(json!(prompt::confirm(&app, "question", "ShellX", question)));
+        }
         // Asks WSL for its distributions, which can take seconds.
         "terminal:list-local-profiles" => return Ok(terminal::profiles()),
         "serial:list-ports" => return Ok(terminal::serial::ports()),
+        // Work before the vault is open, because none of them touches it.
+        "update:check" => return runtime.block_on(app.state::<update::Updates>().check(&app)),
+        "update:download" => {
+            runtime.block_on(app.state::<update::Updates>().download(&app))?;
+            return Ok(Value::Null);
+        }
+        "update:install" => {
+            app.state::<update::Updates>().install(&app)?;
+            return Ok(Value::Null);
+        }
         _ => (),
     }
     let shared = app.state::<Shared>();
@@ -166,7 +182,6 @@ fn dispatch(w: tauri::WebviewWindow, channel: &str, p: Value) -> Result<Value> {
         return upgrade(&app, &shared);
     }
     let mut state = lock(&shared)?;
-    let runtime = tokio::runtime::Handle::current();
     match channel {
         "security:status" => return Ok(state.vault.status()),
         "security:setup" => {
@@ -797,6 +812,7 @@ fn main() {
             let mut vault = vault::Vault::new(dir.join("shellx.vault"));
             vault.auto_unlock();
             app.manage(electron::Electron::new(electron));
+            app.manage(update::Updates::default());
             app.manage(Mutex::new(Backend {
                 vault,
                 sessions: HashMap::new(),

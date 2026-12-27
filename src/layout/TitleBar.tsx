@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Check, Command, PanelBottom, PanelLeft, Plus, Settings } from 'lucide-react';
 import { APP_LOGO_PUBLIC_PATH, APP_NAME } from '../branding';
 import type { ActivityId } from '../types';
+import { updateLabel, updateStatus, type UpdateState } from '../updates/updates';
 import { WindowControls } from './WindowControls';
 
 export interface ViewActivityOption {
@@ -16,6 +17,8 @@ interface TitleBarProps {
   onNewSession: () => void;
   onOpenSettings: () => void;
   onOpenAbout: () => void;
+  update: UpdateState;
+  onUpdate: () => void;
   sidebarVisible: boolean;
   bottomPanelVisible: boolean;
   onToggleSidebar: () => void;
@@ -29,6 +32,8 @@ export function TitleBar({
   onNewSession,
   onOpenSettings,
   onOpenAbout,
+  update,
+  onUpdate,
   sidebarVisible,
   bottomPanelVisible,
   onToggleSidebar,
@@ -38,6 +43,7 @@ export function TitleBar({
 }: TitleBarProps): JSX.Element {
   const [viewMenuOpen, setViewMenuOpen] = useState(false);
   const viewMenuRef = useRef<HTMLDivElement>(null);
+  const updateText = updateLabel(update);
 
   useEffect(() => {
     if (!viewMenuOpen) {
@@ -118,6 +124,17 @@ export function TitleBar({
         </nav>
       </div>
       <div className="title-actions">
+        {updateText && (
+          <button
+            type="button"
+            className="title-update"
+            title={updateStatus(update)}
+            disabled={update.step !== 'idle'}
+            onClick={onUpdate}
+          >
+            {updateText}
+          </button>
+        )}
         <button
           type="button"
           className="title-search"

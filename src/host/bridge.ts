@@ -21,7 +21,7 @@ function acknowledge(payload: { connectionId: string }): void {
 
 export const ready = Promise.all([
   'terminal:data', 'terminal:error', 'terminal:status',
-  'window:maximized-changed', 'sftp:progress', 'bulk:job-update', 'ai:stream'
+  'window:maximized-changed', 'sftp:progress', 'bulk:job-update', 'ai:stream', 'update:progress'
 ].map((channel) => listen(channel, (event) => {
   publish(channel, event.payload);
   if (channel === 'terminal:data') acknowledge(event.payload as { connectionId: string });

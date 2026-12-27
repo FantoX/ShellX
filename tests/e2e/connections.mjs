@@ -252,7 +252,7 @@ try {
   await run('localStorage.setItem("shellx.settings", JSON.stringify({ autoReconnectEnabled: true, autoReconnectIntervalSeconds: 2 })); location.reload(); true');
   await delay(800);
   await wait(() => run('!!document.querySelector(".session-row-open")'), 'the sessions');
-  await run('window.confirm = () => true; window.states = []; window.shellx.terminal.onStatus((event) => states.push(event)); true');
+  await run('window.states = []; window.shellx.terminal.onStatus((event) => states.push(event)); true');
 
   await answer('trust', 'yes');
   await open('Bastion');
@@ -298,6 +298,11 @@ try {
   await row(/Local\. Not running/);
   await call('session.disconnect', second);
   await assert.rejects(ask(localPort, 'x', 'x'), { code: 'ECONNREFUSED' });
+  await press(`Delete tunnel ${host}:${remotePort}`);
+  assert.match(await wait(() => readFile(join(dir, 'question-prompt.txt'), 'utf8').catch(() => ''), 'the question'), /Delete the tunnel/);
+  await delay(300);
+  assert.ok(await run(`!!document.querySelector('[aria-label="Delete tunnel ${host}:${remotePort}"]')`), 'a no keeps the tunnel');
+  await writeFile(join(dir, 'question-answer.txt'), 'yes');
   await press(`Delete tunnel ${host}:${remotePort}`);
   await wait(async () => (await rows()).length === 2, 'the deleted tunnel');
   await assert.rejects(ask(remotePort, 'x', 'x'), { code: 'ECONNREFUSED' });

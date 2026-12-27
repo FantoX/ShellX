@@ -13,6 +13,7 @@ export interface ShellXSettings {
   autoReconnectIntervalSeconds: number;
   auditSessionsPerServer: number;
   auditSessionIdleMinutes: number;
+  checkForUpdates: boolean;
 }
 
 export const DEFAULT_SETTINGS: ShellXSettings = {
@@ -30,6 +31,7 @@ export const DEFAULT_SETTINGS: ShellXSettings = {
   autoReconnectIntervalSeconds: 10,
   auditSessionsPerServer: 20,
   auditSessionIdleMinutes: 30,
+  checkForUpdates: true,
 };
 
 const SETTINGS_KEY = 'shellx.settings';
@@ -69,7 +71,8 @@ export function normalizeSettings(settings: ShellXSettings): ShellXSettings {
       DEFAULT_SETTINGS.autoReconnectIntervalSeconds
     ),
     auditSessionsPerServer: clampSeconds(settings.auditSessionsPerServer, 1, 100, DEFAULT_SETTINGS.auditSessionsPerServer),
-    auditSessionIdleMinutes: clampSeconds(settings.auditSessionIdleMinutes, 5, 240, DEFAULT_SETTINGS.auditSessionIdleMinutes)
+    auditSessionIdleMinutes: clampSeconds(settings.auditSessionIdleMinutes, 5, 240, DEFAULT_SETTINGS.auditSessionIdleMinutes),
+    checkForUpdates: normalizeBoolean(settings.checkForUpdates, DEFAULT_SETTINGS.checkForUpdates)
   };
 }
 

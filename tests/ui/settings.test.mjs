@@ -14,7 +14,7 @@ test('starts with the defaults, also when the saved settings are damaged', () =>
 test('corrects invalid values', () => {
   localStorage.setItem('shellx.settings', JSON.stringify({
     sftpAutoOpen: 'yes', sftpDefaultPath: 'unsafe', keepaliveDefault: 1, keepaliveIntervalSeconds: -5,
-    autoReconnectEnabled: null, autoReconnectIntervalSeconds: 9000, auditSessionsPerServer: 0, auditSessionIdleMinutes: 999
+    autoReconnectEnabled: null, autoReconnectIntervalSeconds: 9000, auditSessionsPerServer: 0, auditSessionIdleMinutes: 999, checkForUpdates: 'no'
   }));
   assert.deepEqual(loadSettings(), {
     ...DEFAULT_SETTINGS, keepaliveIntervalSeconds: 5, autoReconnectIntervalSeconds: 3600, auditSessionsPerServer: 1, auditSessionIdleMinutes: 240

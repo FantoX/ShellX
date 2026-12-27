@@ -583,14 +583,33 @@ export interface AIStreamEvent {
   error?: string;
 }
 
+export interface UpdateCheck {
+  current: string;
+  /** The newer version, if there is one for this system. */
+  version: string | null;
+  /** Whether ShellX can install it, or only show where to download it. */
+  installs: boolean;
+  /** Whether it is downloaded already. */
+  ready: boolean;
+}
+
 export interface ShellXApi {
   appInfo: {
     get: () => Promise<AppRuntimeInfo>;
+  };
+  update: {
+    check: () => Promise<UpdateCheck>;
+    download: () => Promise<void>;
+    /** Ends ShellX. The setup program opens it again. */
+    install: () => Promise<void>;
+    onProgress: (callback: (percent: number) => void) => () => void;
   };
   dialog: {
     selectPrivateKey: () => Promise<string | null>;
     showOpenDialog: (options: any) => Promise<string[] | undefined>;
     showSaveDialog: (options: any) => Promise<string | undefined>;
+    /** Use this instead of window.confirm, which does not wait for an answer in Tauri. */
+    confirm: (question: string) => Promise<boolean>;
   };
   session: {
     list: () => Promise<SessionProfile[]>;

@@ -17,6 +17,12 @@ test('the Rust host knows every channel of the interface', () => {
   assert.deepEqual(names.filter((name) => !host.includes(`"${name}"`)), []);
 });
 
+test('questions wait for an answer', () => {
+  // Tauri replaces these. Its window.confirm returns a promise, and that always looks like a yes.
+  const files = readdirSync(new URL('src/', root), { recursive: true }).filter((name) => /\.tsx?$/.test(name));
+  assert.deepEqual(files.filter((name) => /\b(confirm|alert|prompt)\(/.test(read(`src/${name.replaceAll('\\', '/')}`).replaceAll('dialog.confirm(', ''))), []);
+});
+
 test('the page and the window allow the same sources', () => {
   const page = read('index.html').match(/content="(default-src[^"]*?);?"/)[1];
   assert.equal(page, JSON.parse(read('src-tauri/tauri.conf.json')).app.security.csp);

@@ -198,6 +198,9 @@ await writeFile(join(dir, 'trust-answer.txt'), 'yes');
 const cache = resolve('.cache/local-shell');
 const bundled = existsSync(cache) && (await readdir(cache)).find(name => /^package-git-/.test(name) && name.includes(`-${process.arch}-`) && !name.endsWith('.staging'));
 const environment = bundled ? { SHELLX_DEV_LOCAL_SHELL: join(cache, bundled) } : {};
+// Packages leave out empty folders, so ShellX has to create these.
+const emptyFolders = bundled ? ['shm', 'mqueue'].map(name => join(cache, bundled, 'dev', name)) : [];
+for (const folder of emptyFolders) await rm(folder, { recursive: true, force: true });
 let shellx;
 try {
   const [plain, first, second] = await Promise.all([server('no-sftp', { sftp: false }), server('first', { sftp: true }), server('second', { sftp: true })]);
@@ -451,6 +454,7 @@ try {
     await received(connectionId, 'shell-42');
     await call('terminal.stopLocal', connectionId);
   }
+  assert.ok(emptyFolders.every(existsSync), 'the bundled shells find their empty folders');
   console.log('Local shells started:', kinds.join(', '));
 
   // ---- Second start ----

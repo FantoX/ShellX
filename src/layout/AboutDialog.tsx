@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
-import { ExternalLink, GitBranch, Mail, SquarePlay, X } from "lucide-react";
+import { Download, ExternalLink, GitBranch, Mail, SquarePlay, X } from "lucide-react";
 import { APP_NAME } from "../branding";
 import type { AppRuntimeInfo } from "../host/types";
+import { updateLabel, updateStatus, type UpdateState } from "../updates/updates";
 
 const developerLogoPath = "./fantox-github-logo.png";
 const githubUrl = "https://github.com/FantoX/";
@@ -10,10 +11,18 @@ const bugReportEmail = "shubhapratimbiswas@gmail.com";
 const bugReportMailto = `mailto:${bugReportEmail}`;
 
 interface AboutDialogProps {
+  update: UpdateState;
+  onUpdate: () => void;
+  onCheckForUpdates: () => void;
   onClose: () => void;
 }
 
-export function AboutDialog({ onClose }: AboutDialogProps): JSX.Element {
+export function AboutDialog({
+  update,
+  onUpdate,
+  onCheckForUpdates,
+  onClose,
+}: AboutDialogProps): JSX.Element {
   const [linkStatus, setLinkStatus] = useState("");
   const [appInfo, setAppInfo] = useState<AppRuntimeInfo | null>(null);
 
@@ -152,6 +161,22 @@ export function AboutDialog({ onClose }: AboutDialogProps): JSX.Element {
               {bugReportEmail}
             </button>
           </div>
+        </div>
+
+        <div className="about-update-card">
+          <Download size={16} />
+          <div role="status">
+            <strong>Updates</strong>
+            <span>{updateStatus(update)}</span>
+          </div>
+          <button
+            className={update.found?.version ? "primary-small-button" : "secondary-button"}
+            type="button"
+            disabled={update.step !== "idle"}
+            onClick={update.found?.version ? onUpdate : onCheckForUpdates}
+          >
+            {updateLabel(update) || "Check for Updates"}
+          </button>
         </div>
 
         <div className="about-runtime-card" aria-label={`${APP_NAME} runtime information`}>

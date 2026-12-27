@@ -380,7 +380,8 @@ body {
   line-height: 1.55;
 }
 
-.about-contact-card {
+.about-contact-card,
+.about-update-card {
   margin-top: 18px;
   display: grid;
   grid-template-columns: 30px minmax(0, 1fr);
@@ -392,17 +393,24 @@ body {
   background: var(--surface-container-lowest);
 }
 
-.about-contact-card > svg {
+.about-update-card {
+  grid-template-columns: 30px minmax(0, 1fr) auto;
+}
+
+.about-contact-card > svg,
+.about-update-card > svg {
   color: var(--outline);
 }
 
-.about-contact-card strong {
+.about-contact-card strong,
+.about-update-card strong {
   display: block;
   color: var(--on-surface);
   font-size: 12px;
 }
 
-.about-contact-card span {
+.about-contact-card span,
+.about-update-card span {
   display: block;
   margin: 2px 0 4px;
   color: var(--on-surface-variant);
@@ -517,6 +525,24 @@ body {
 
 .title-layout-controls .icon-button[aria-pressed="true"]:hover {
   background: var(--surface-container-high);
+}
+
+.title-update {
+  flex: 0 0 auto;
+  height: 26px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 4px;
+  background: var(--primary-container);
+  color: var(--on-primary-container);
+  font-size: 12px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.title-update:hover:not(:disabled) {
+  background: var(--primary-container-hover);
 }
 
 .title-search {
@@ -8813,6 +8839,18 @@ code {
     min-width: 0;
   }
 
+  .title-update + .title-search {
+    width: 32px;
+    flex: 0 0 32px;
+    justify-content: center;
+    padding: 0;
+  }
+
+  .title-update + .title-search span,
+  .title-update + .title-search kbd {
+    display: none;
+  }
+
   .terminal-actions button span,
   .terminal-actions button:not(:first-child) {
     font-size: 0;
@@ -8858,7 +8896,8 @@ code {
   }
 
   .title-search span,
-  .title-search kbd {
+  .title-search kbd,
+  .title-update ~ .title-layout-controls {
     display: none;
   }
 }

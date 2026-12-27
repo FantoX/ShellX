@@ -24,7 +24,7 @@
     "test": "npm run test:ui && npm run test:rust",
     "test:ui": "node --test \"tests/ui/*.test.mjs\"",
     "test:rust": "npm run build:ui && cargo test --workspace --locked --manifest-path src-tauri/Cargo.toml --features tauri/custom-protocol",
-    "test:e2e": "npm run build:debug && npm run build:test-servers && node tests/e2e/first-start.mjs && node tests/e2e/app.mjs && node tests/e2e/services.mjs && node tests/e2e/connections.mjs",
+    "test:e2e": "npm run build:debug && npm run build:test-servers && node tests/e2e/first-start.mjs && node tests/e2e/app.mjs && node tests/e2e/services.mjs && node tests/e2e/connections.mjs && node tests/e2e/updates.mjs",
     "dist": "npm run build:ui && node scripts/bundle.cjs",
     "dist:win:x64": "npm run dist -- --target x86_64-pc-windows-msvc",
     "dist:win:arm64": "npm run dist -- --target aarch64-pc-windows-msvc",

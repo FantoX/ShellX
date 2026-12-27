@@ -31,7 +31,7 @@ export function MasterPasswordGate({
   };
 
   const reset = async (): Promise<void> => {
-    if (!window.confirm('Reset ShellX app data? This permanently deletes encrypted sessions, credentials, AI profiles, and legacy ShellX session files.')) {
+    if (!(await window.shellx.dialog.confirm('Reset ShellX app data? This permanently deletes encrypted sessions, credentials, AI profiles, and legacy ShellX session files.'))) {
       return;
     }
     await onResetAppData();

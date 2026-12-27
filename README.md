@@ -48,6 +48,8 @@ ShellX is a free SSH workspace for Windows, Linux, and macOS, with public source
 
 Download the newest version for your system from [Releases](https://github.com/FantoX/ShellX/releases/latest). On Windows, run the ShellX setup program, or unpack the portable zip and start `shellx-native.exe`. On Linux, install the `.deb` package or run the AppImage. On macOS, open the `.dmg`. To create a package for your machine or run the application from a checkout, see [Build from source](#build-from-source).
 
+**Updates.** ShellX looks for a newer version when it starts and once a day, and shows an **Update** button at the top of the window when there is one. If you installed it with the Windows setup program, the button downloads the new version, and **Restart to Update** installs it. Everywhere else, the button opens the download page. **About** > **Check for Updates** looks right away, and **Settings** > **Updates** turns the daily check off. ShellX 0.2.0 has no such button yet, so download the next version once by hand.
+
 The packages have no paid certificate yet, so your system warns you at the first start. On Windows, choose **More info**, then **Run anyway**. On macOS, try to open ShellX once, then go to **System Settings** > **Privacy & Security**, scroll down, and choose **Open Anyway**.
 
 1. Open ShellX. A short tour shows what it can do. Then create a master password for your saved sessions and SSH credentials, or choose **Skip for Now** and set one later in **Settings**.
@@ -166,6 +168,7 @@ Use **Ctrl** on Windows and Linux or **Command** on macOS.
 - **Without a master password.** The vault stays encrypted with a random key that your operating system protects for your computer account. Anyone who can use that account can open ShellX, and the vault cannot be opened from another account or computer.
 - **Server identity.** ShellX checks each SSH server key against your OpenSSH `known_hosts` file before it sends credentials. It asks before it trusts a new server, and it refuses a server whose key has changed.
 - **Desktop controls.** The interface runs in the system's web view without file, shell, or network access of its own. SSH, native file dialogs, and credential operations run in the Rust host. Use SSH when you need encrypted transport. Telnet and raw TCP are available for systems that require them.
+- **Update check.** To look for a newer version, ShellX asks the release page of this repository on GitHub. GitHub sees your internet address and your ShellX version, as with any download, and nothing about you or your servers. ShellX accepts an update only over an encrypted connection to GitHub.
 - **Operational records.** Command audit history and UI preferences are stored in the local app profile. **Lock Vault** disconnects sessions. **Reset App Data** removes saved profiles, credentials, AI profiles, and local ShellX data.
 
 ### Coming from ShellX 0.1

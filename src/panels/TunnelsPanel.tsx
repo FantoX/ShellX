@@ -90,7 +90,7 @@ export function TunnelsPanel({ terminalTabs, activeTerminalTab, onSaveTunnels }:
   };
 
   const remove = async (tunnel: SshTunnel): Promise<void> => {
-    if (!target || !window.confirm(`Delete the tunnel ${tunnelStart(tunnel)} to ${tunnelEnd(tunnel)}?`)) return;
+    if (!target || !(await window.shellx.dialog.confirm(`Delete the tunnel ${tunnelStart(tunnel)} to ${tunnelEnd(tunnel)}?`))) return;
     await run(tunnel.id, async (id) => {
       await window.shellx.tunnel.stop(id, tunnel.id);
       await onSaveTunnels(target.session.id, tunnels.filter((other) => other.id !== tunnel.id));

@@ -1,5 +1,6 @@
 import {
   Check,
+  Download,
   LockKeyhole,
   RotateCcw,
   RefreshCw,
@@ -66,11 +67,11 @@ export function SettingsPanel({
     flashSaved();
   };
 
-  const resetAppData = (): void => {
+  const resetAppData = async (): Promise<void> => {
     if (
-      !window.confirm(
+      !(await window.shellx.dialog.confirm(
         "Reset ShellX app data? This permanently deletes encrypted sessions, credentials, AI profiles, and local ShellX UI data.",
-      )
+      ))
     ) {
       return;
     }
@@ -197,6 +198,37 @@ export function SettingsPanel({
                   1,
                   3600,
                 )
+              }
+            />
+          </label>
+        </article>
+
+        <article className="settings-card">
+          <div className="settings-card-head">
+            <div className="settings-card-icon">
+              <Download size={18} />
+            </div>
+            <div>
+              <strong>Updates</strong>
+              <small>
+                New versions of ShellX come from its page on GitHub.
+              </small>
+            </div>
+          </div>
+
+          <label className="toggle-line settings-toggle-line">
+            <span>
+              <strong>Check for updates automatically</strong>
+              <small>
+                Asks GitHub when ShellX starts, and then once a day. You decide
+                when to install a new version.
+              </small>
+            </span>
+            <input
+              type="checkbox"
+              checked={settings.checkForUpdates}
+              onChange={(event) =>
+                updateSetting("checkForUpdates", event.target.checked)
               }
             />
           </label>

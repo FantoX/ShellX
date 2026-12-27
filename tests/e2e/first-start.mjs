@@ -5,6 +5,7 @@ import { existsSync } from 'node:fs';
 import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { setTimeout as delay } from 'node:timers/promises';
 import { launch } from './harness.mjs';
 
 const dir = await mkdtemp(join(tmpdir(), 'shellx-first-start-'));
@@ -111,6 +112,17 @@ try {
   await wait(() => run(`document.querySelectorAll('.session-row').length === 4`), 'the sessions behind the password');
   assert.equal((await names()).length, 4);
   console.log('The master password protects the imported sessions');
+
+  const question = join(dir, 'question-prompt.txt');
+  await press('Settings');
+  await press('Reset App Data');
+  await wait(() => existsSync(question), 'the question');
+  await delay(500);
+  assert.equal((await names()).length, 4, 'a no keeps everything');
+  await writeFile(join(dir, 'question-answer.txt'), 'yes');
+  await press('Reset App Data');
+  await wait(async () => !(await call('security.status')).configured, 'the empty vault');
+  console.log('App data is only reset after a yes');
 } catch (error) {
   console.error(error);
   process.exitCode = 1;

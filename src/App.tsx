@@ -32,6 +32,7 @@ import type { ActivityId, CommandAuditAction, CommandAuditSource, CommandAuditEn
 import type { TabMovePosition } from './terminal/TerminalTabBar';
 import { SftpPanel, type SftpConnectionOption } from './panels/SftpPanel';
 import { measureDesktop } from './desktop/desktop-picture';
+import { useUpdates } from './updates/updates';
 import { WelcomeSlides } from './welcome/WelcomeSlides';
 
 const nowIso = (): string => new Date().toISOString();
@@ -141,6 +142,7 @@ export function App(): JSX.Element {
   const [activeTabId, setActiveTabId] = useState('');
   const [fontSize, setFontSize] = useState(14);
   const [settings, setSettings] = useState<ShellXSettings>(() => loadSettings());
+  const { state: update, check: checkForUpdates, proceed: proceedWithUpdate } = useUpdates(settings.checkForUpdates);
   const [securityStatus, setSecurityStatus] = useState<VaultSecurityStatus>();
   const [securityBusy, setSecurityBusy] = useState(false);
   const [securityError, setSecurityError] = useState('');
@@ -1110,8 +1112,8 @@ export function App(): JSX.Element {
     }
   }, [recordCommandAudit, tabs]);
 
-  const clearCommandAudit = useCallback(() => {
-    if (!window.confirm('Clear all saved ShellX command audit entries from this device?')) {
+  const clearCommandAudit = useCallback(async () => {
+    if (!(await window.shellx.dialog.confirm('Clear all saved ShellX command audit entries from this device?'))) {
       return;
     }
     setCommandAuditEntries([]);
@@ -1724,6 +1726,15 @@ export function App(): JSX.Element {
         action: () => setAboutDialogOpen(true)
       },
       {
+        id: 'check-updates',
+        label: 'Check for Updates',
+        shortcut: '',
+        action: () => {
+          setAboutDialogOpen(true);
+          void checkForUpdates();
+        }
+      },
+      {
         id: 'reconnect',
         label: 'Reconnect Current Session',
         shortcut: '',
@@ -1734,7 +1745,19 @@ export function App(): JSX.Element {
         }
       }
     ];
-  }, [activeTabId, openActivity, reconnectActiveTab, toggleBottomPanel, toggleSidebar, visibleActivityIdSet]);
+  }, [activeTabId, checkForUpdates, openActivity, reconnectActiveTab, toggleBottomPanel, toggleSidebar, visibleActivityIdSet]);
+
+  const runUpdate = async (): Promise<void> => {
+    if (
+      update.found?.ready &&
+      tabs.length > 0 &&
+      !(await window.shellx.dialog.confirm('Restart ShellX to install the update? This closes all connections, transfers and local terminals.'))
+    ) {
+      return;
+    }
+    // About shows what went wrong.
+    if (!(await proceedWithUpdate())) setAboutDialogOpen(true);
+  };
 
   const importSessions = importOpen && (
     <ImportSessions
@@ -1784,6 +1807,8 @@ export function App(): JSX.Element {
         }}
         onOpenSettings={() => openActivity('settings')}
         onOpenAbout={() => setAboutDialogOpen(true)}
+        update={update}
+        onUpdate={() => void runUpdate()}
         sidebarVisible={sidebarVisible}
         bottomPanelVisible={bottomPanelVisible}
         onToggleSidebar={toggleSidebar}
@@ -1966,7 +1991,12 @@ export function App(): JSX.Element {
         <CommandPalette commands={commands} onClose={() => setCommandPaletteOpen(false)} />
       )}
       {aboutDialogOpen && (
-        <AboutDialog onClose={() => setAboutDialogOpen(false)} />
+        <AboutDialog
+          update={update}
+          onUpdate={() => void runUpdate()}
+          onCheckForUpdates={() => void checkForUpdates()}
+          onClose={() => setAboutDialogOpen(false)}
+        />
       )}
       {sessionFormOpen && (
         <SessionForm

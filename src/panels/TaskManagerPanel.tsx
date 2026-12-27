@@ -225,7 +225,7 @@ export function TaskManagerPanel({
     const warning = signal === "KILL"
       ? "SIGKILL cannot be trapped by the process and may leave partial work behind."
       : "SIGTERM asks the process to exit cleanly.";
-    const confirmed = window.confirm(
+    const confirmed = await window.shellx.dialog.confirm(
       `${signalLabel.toUpperCase()} PID ${process.pid} (${process.commandName}) on ${selectedTab.title}?\n\n${warning}`,
     );
     if (!confirmed) {

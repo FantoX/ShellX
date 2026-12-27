@@ -65,6 +65,14 @@ mod windows {
             .unwrap_or_default()
     }
 
+    /// The bundled shells print errors at their first start without these folders. They are
+    /// empty, so the packages leave them out.
+    pub fn complete_bundle() {
+        for name in ["shm", "mqueue"] {
+            let _ = std::fs::create_dir_all(bundled().join("dev").join(name));
+        }
+    }
+
     pub fn helper() -> PathBuf {
         bundled().join("gsudo").join("gsudo.exe")
     }
@@ -381,6 +389,10 @@ pub(super) async fn open(id: &str, size: PtySize, link: &Link) -> Result<Local> 
     let shell = available()
         .find(|s| s.id == id)
         .ok_or("Unavailable local profile")?;
+    #[cfg(windows)]
+    if shell.bundled == Some(true) {
+        windows::complete_bundle();
+    }
     #[cfg(windows)]
     if shell.kind == "admin" {
         tokio::select! {

@@ -51,7 +51,7 @@ jobs:
       # The end-to-end tests have time limits that a busy runner can miss, so each gets a second try.
       - if: runner.os == 'Windows'
         run: |
-          for test in first-start app services connections; do
+          for test in first-start app services connections updates; do
             node "tests/e2e/$test.mjs" || node "tests/e2e/$test.mjs"
           done
         shell: bash
@@ -63,7 +63,7 @@ jobs:
               printf test | gnome-keyring-daemon --unlock --components=secrets > /dev/null
               node tests/e2e/$1.mjs"
           }
-          for test in first-start app services connections openssh; do
+          for test in first-start app services connections updates openssh; do
             run "$test" || run "$test"
           done
         env:

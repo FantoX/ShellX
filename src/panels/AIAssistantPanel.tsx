@@ -378,9 +378,9 @@ export function AIAssistantPanel({
       return;
     }
     if (
-      !window.confirm(
+      !(await window.shellx.dialog.confirm(
         `Delete the AI profile "${storedProfile.name}"? This cannot be undone.`,
-      )
+      ))
     ) {
       return;
     }

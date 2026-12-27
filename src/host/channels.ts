@@ -5,7 +5,8 @@ export const IPC_CHANNELS = {
   dialog: {
     selectPrivateKey: 'dialog:select-private-key',
     showOpenDialog: 'dialog:show-open-dialog',
-    showSaveDialog: 'dialog:show-save-dialog'
+    showSaveDialog: 'dialog:show-save-dialog',
+    confirm: 'dialog:confirm'
   },
   session: {
     list: 'session:list',
@@ -91,6 +92,12 @@ export const IPC_CHANNELS = {
     prepareOpenTempPath: 'shell:prepare-open-temp-path',
     writeTextFile: 'shell:write-text-file',
     cleanupTemp: 'shell:cleanup-temp'
+  },
+  update: {
+    check: 'update:check',
+    download: 'update:download',
+    install: 'update:install',
+    progress: 'update:progress'
   },
   bulk: {
     jobUpdate: 'bulk:job-update',

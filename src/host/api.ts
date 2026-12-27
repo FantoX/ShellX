@@ -28,10 +28,17 @@ const api: ShellXApi = {
   appInfo: {
     get: () => request<AppRuntimeInfo>(IPC_CHANNELS.app.info)
   },
+  update: {
+    check: () => request(IPC_CHANNELS.update.check),
+    download: () => request(IPC_CHANNELS.update.download),
+    install: () => request(IPC_CHANNELS.update.install),
+    onProgress: (callback) => subscribe(IPC_CHANNELS.update.progress, callback)
+  },
   dialog: {
     selectPrivateKey: () => request(IPC_CHANNELS.dialog.selectPrivateKey),
     showOpenDialog: (options: any) => request(IPC_CHANNELS.dialog.showOpenDialog, options),
-    showSaveDialog: (options: any) => request(IPC_CHANNELS.dialog.showSaveDialog, options)
+    showSaveDialog: (options: any) => request(IPC_CHANNELS.dialog.showSaveDialog, options),
+    confirm: (question: string) => request(IPC_CHANNELS.dialog.confirm, question)
   },
   session: {
     list: () => request(IPC_CHANNELS.session.list),
